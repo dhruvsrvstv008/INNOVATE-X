@@ -453,12 +453,23 @@ export function StudentDashboard({
                 />
               </div>
             </div>
-            <button
-              type="submit"
-              className="rounded-xl bg-[#FF2A42] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#C8192E]"
-            >
-              {team ? 'Update Team Info' : 'Create Team'}
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                className="rounded-xl bg-[#FF2A42] hover:bg-[#C8192E] px-5 py-2.5 text-xs font-semibold text-white shadow-red-glow"
+              >
+                {team ? 'Update Team Info' : 'Create Team'}
+              </button>
+              {team && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('submission')}
+                  className="rounded-xl border border-[#FF2A42]/50 bg-[#FF2A42]/15 hover:bg-[#FF2A42]/25 px-5 py-2.5 text-xs font-semibold text-white"
+                >
+                  Next: Describe Project &amp; Upload →
+                </button>
+              )}
+            </div>
           </form>
 
           {team && (
@@ -578,6 +589,8 @@ export function StudentDashboard({
           existingSubmission={editingSub}
           maxFileSizeMb={maxFileSizeMb}
           deadlineIso={deadlineIso}
+          onGoToTeam={() => setActiveTab('team')}
+          onGoToTracking={() => setActiveTab('tracking')}
           onSaved={(saved) => {
             setEditingSub(saved);
             setSubmissions((prev) => {

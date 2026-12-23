@@ -43,6 +43,24 @@ h1, h2, h3, h4, .font-display {
   font-family: 'Space Grotesk', system-ui, sans-serif;
 }
 
+button:not(:disabled),
+a[href] {
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
 .logo-tracked {
   font-family: 'Space Grotesk', system-ui, sans-serif;
   letter-spacing: 0.38em;

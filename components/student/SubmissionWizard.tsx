@@ -38,6 +38,8 @@ export function SubmissionWizard({
   maxFileSizeMb = 25,
   isPastDeadline = false,
   onSaved,
+  onGoToTeam,
+  onGoToTracking,
 }: {
   userId: string;
   team: Team | null;
@@ -46,6 +48,8 @@ export function SubmissionWizard({
   deadlineIso: string;
   isPastDeadline?: boolean;
   onSaved: (sub: Submission) => void;
+  onGoToTeam?: () => void;
+  onGoToTracking?: () => void;
 }) {
   const supabaseReady = isSupabaseConfigured();
   const isLocked =
@@ -57,6 +61,11 @@ export function SubmissionWizard({
   const [step, setStep] = useState<number>(existingSubmission?.current_step ?? 1);
   const [saving, setSaving] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [submittedReceipt, setSubmittedReceipt] = useState<{
+    applicationId: string;
+    submittedAt: string;
+  } | null>(null);
+  const [copiedId, setCopiedId] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -221,6 +230,9 @@ export function SubmissionWizard({
       };
       setSaving(false);
       setConfirmOpen(false);
+      if (targetStatus === 'Submitted') {
+        setSubmittedReceipt({ applicationId: appId, submittedAt: now });
+      }
       setFeedback({
         type: 'ok',
         text:
@@ -276,6 +288,12 @@ export function SubmissionWizard({
 
       setSaving(false);
       setConfirmOpen(false);
+      if (targetStatus === 'Submitted') {
+        setSubmittedReceipt({
+          applicationId: upserted.application_id,
+          submittedAt: upserted.submitted_at ?? now,
+        });
+      }
       setFeedback({
         type: 'ok',
         text:
@@ -353,6 +371,46 @@ export function SubmissionWizard({
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{feedback.text}</span>
+        </div>
+      )}
+
+      {submittedReceipt && (
+        <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-widest text-emerald-300">
+                Submission Confirmed
+              </div>
+              <div className="mt-1 font-display text-xl sm:text-2xl font-bold text-white">
+                Registration ID: <span className="text-[#FF2A42] font-mono">{submittedReceipt.applicationId}</span>
+              </div>
+              <p className="mt-1 text-xs text-neutral-300">
+                Submitted on {new Date(submittedReceipt.submittedAt).toLocaleString('en-IN')}. Save this ID for tracking and Gurugram finale check-in.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(submittedReceipt.applicationId);
+                  setCopiedId(true);
+                  setTimeout(() => setCopiedId(false), 2000);
+                }}
+                className="rounded-xl border border-emerald-500/40 bg-[#08080A] px-3.5 py-2 text-xs font-semibold text-white hover:border-[#FF2A42]"
+              >
+                {copiedId ? 'Copied ✓' : 'Copy Registration ID'}
+              </button>
+              {onGoToTracking && (
+                <button
+                  type="button"
+                  onClick={onGoToTracking}
+                  className="rounded-xl bg-[#FF2A42] hover:bg-[#C8192E] px-4 py-2 text-xs font-semibold text-white shadow-red-glow"
+                >
+                  Track Submission →
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
@@ -526,7 +584,18 @@ export function SubmissionWizard({
         {step === 4 && (
           <div className="space-y-4">
             <div className="rounded-xl border border-[#25252B] bg-[#111114] p-4">
-              <div className="text-xs font-semibold text-white">Team Roster ({team?.members?.length ?? 0} members)</div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-semibold text-white">Team Roster ({team?.members?.length ?? 0} members)</div>
+                {onGoToTeam && (
+                  <button
+                    type="button"
+                    onClick={onGoToTeam}
+                    className="rounded-lg border border-[#FF2A42]/50 bg-[#FF2A42]/15 px-3 py-1 text-[11px] font-semibold text-red-200 hover:bg-[#FF2A42]/25"
+                  >
+                    + Add / Manage Team Members
+                  </button>
+                )}
+              </div>
               <div className="mt-2 space-y-1.5 text-xs text-neutral-300">
                 {(team?.members ?? []).map((m) => (
                   <div key={m.id} className="flex items-center justify-between">
