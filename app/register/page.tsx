@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, ArrowUpRight, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { GoogleAuthButton } from '@/components/GoogleAuthButton';
 import { registerSchema } from '@/lib/validations';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import type { z } from 'zod';
@@ -104,7 +105,18 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
+        <div className="mt-6 space-y-4">
+          <GoogleAuthButton label="Sign up with Google" />
+          <div className="relative flex items-center py-1">
+            <div className="flex-grow border-t border-[#25252B]" />
+            <span className="mx-3 shrink-0 text-[11px] uppercase tracking-wider text-[#9A9AA6]">
+              or register with email
+            </span>
+            <div className="flex-grow border-t border-[#25252B]" />
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-4 space-y-4">
           <div>
             <label className="block text-xs font-medium text-[#9A9AA6] mb-1.5">Full Name *</label>
             <input
