@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 
 const NAV_LINKS = [
@@ -19,7 +20,62 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const supabaseReady = isSupabaseConfigured();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [userState, setUserState] = useState<{
+    loggedIn: boolean;
+    role: 'student' | 'evaluator' | 'admin';
+  }>({ loggedIn: false, role: 'student' });
+
+  useEffect(() => {
+    if (!supabaseReady) return;
+    const supabase = createClient();
+
+    async function syncUser() {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        setUserState({ loggedIn: false, role: 'student' });
+        return;
+      }
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
+      const role = (profile?.role as 'student' | 'evaluator' | 'admin') ?? 'student';
+      setUserState({ loggedIn: true, role });
+    }
+
+    syncUser();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(() => {
+      syncUser();
+    });
+
+    return () => subscription.unsubscribe();
+  }, [supabaseReady, pathname]);
+
+  async function handleSignOut() {
+    if (supabaseReady) {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+    }
+    setUserState({ loggedIn: false, role: 'student' });
+    setMobileOpen(false);
+    router.push('/');
+    router.refresh();
+  }
+
+  const dashboardHref =
+    userState.role === 'admin'
+      ? '/admin'
+      : userState.role === 'evaluator'
+        ? '/evaluator'
+        : '/student';
 
   return (
     <>
@@ -66,18 +122,40 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center gap-2.5">
-            <Link
-              href="/login"
-              className="rounded-full border border-[#25252B] px-4 py-1.5 text-xs font-medium text-neutral-200 hover:border-[#FF2A42]/60 transition"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-full bg-[#FF2A42] hover:bg-[#C8192E] px-4 py-1.5 text-xs font-semibold text-white shadow-red-glow transition"
-            >
-              Register Now →
-            </Link>
+            {userState.loggedIn ? (
+              <>
+                <Link
+                  href={dashboardHref}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FF2A42] hover:bg-[#C8192E] px-4 py-1.5 text-xs font-semibold text-white shadow-red-glow transition"
+                >
+                  <LayoutDashboard className="h-3.5 w-3.5" />
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#25252B] px-3.5 py-1.5 text-xs font-medium text-neutral-300 hover:border-[#FF2A42]/60 hover:text-white transition"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="rounded-full border border-[#25252B] px-4 py-1.5 text-xs font-medium text-neutral-200 hover:border-[#FF2A42]/60 transition"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/register"
+                  className="rounded-full bg-[#FF2A42] hover:bg-[#C8192E] px-4 py-1.5 text-xs font-semibold text-white shadow-red-glow transition"
+                >
+                  Register Now →
+                </Link>
+              </>
+            )}
           </div>
 
           <button
@@ -108,20 +186,41 @@ export default function Navbar() {
               </Link>
             ))}
             <div className="pt-3 mt-3 border-t border-[#25252B] flex items-center gap-3">
-              <Link
-                href="/login"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 rounded-full border border-[#25252B] py-2.5 text-center text-xs font-semibold text-neutral-200"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 rounded-full bg-[#FF2A42] py-2.5 text-center text-xs font-semibold text-white"
-              >
-                Register Now →
-              </Link>
+              {userState.loggedIn ? (
+                <>
+                  <Link
+                    href={dashboardHref}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex-1 rounded-full bg-[#FF2A42] py-2.5 text-center text-xs font-semibold text-white"
+                  >
+                    Dashboard
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="flex-1 rounded-full border border-[#25252B] py-2.5 text-center text-xs font-semibold text-neutral-200"
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex-1 rounded-full border border-[#25252B] py-2.5 text-center text-xs font-semibold text-neutral-200"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex-1 rounded-full bg-[#FF2A42] py-2.5 text-center text-xs font-semibold text-white"
+                  >
+                    Register Now →
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}
