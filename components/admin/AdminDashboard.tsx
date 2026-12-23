@@ -9,6 +9,7 @@ import {
   ClipboardCheck,
   Download,
   FileSpreadsheet,
+  FileText,
   FolderKanban,
   LayoutDashboard,
   Megaphone,
@@ -149,6 +150,20 @@ export function AdminDashboard({
     { id: 'settings', label: 'CMS & Settings', icon: <Settings className="h-4 w-4" /> },
     { id: 'reports', label: 'Reports & CSV', icon: <FileSpreadsheet className="h-4 w-4" /> },
   ];
+
+  async function handleDownloadFile(fileId: string) {
+    if (!supabaseReady) {
+      setToast('File download requires live Supabase Storage.');
+      return;
+    }
+    const res = await fetch(`/api/submissions/files?fileId=${encodeURIComponent(fileId)}`);
+    const data = await res.json();
+    if (res.ok && data.signedUrl) {
+      window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      setToast(data.error ?? 'Unable to access file.');
+    }
+  }
 
   async function updateSubmissionStatus(subId: string, status: SubmissionStatus, notes?: string) {
     setSubmissions((prev) =>
@@ -400,18 +415,43 @@ export function AdminDashboard({
                   <th className="py-3 pr-4">Team Code</th>
                   <th className="py-3 pr-4">Team Name</th>
                   <th className="py-3 pr-4">College</th>
-                  <th className="py-3">Members</th>
+                  <th className="py-3 pr-4">Members</th>
+                  <th className="py-3">Presentation Deck (PPT/PDF)</th>
                 </tr>
               </thead>
               <tbody>
-                {teams.map((t) => (
-                  <tr key={t.id} className="border-b border-[#25252B]/60 text-neutral-200">
-                    <td className="py-3 pr-4 font-mono text-[#FF2A42]">{t.team_code}</td>
-                    <td className="py-3 pr-4 font-medium">{t.name}</td>
-                    <td className="py-3 pr-4">{t.college}</td>
-                    <td className="py-3">{t.members?.length ?? 1} / {t.max_members}</td>
-                  </tr>
-                ))}
+                {teams.map((t) => {
+                  const teamSub = submissions.find((s) => s.team_id === t.id);
+                  const deckFiles = teamSub?.files ?? [];
+                  return (
+                    <tr key={t.id} className="border-b border-[#25252B]/60 text-neutral-200">
+                      <td className="py-3 pr-4 font-mono text-[#FF2A42]">{t.team_code}</td>
+                      <td className="py-3 pr-4 font-medium">{t.name}</td>
+                      <td className="py-3 pr-4">{t.college}</td>
+                      <td className="py-3 pr-4">{t.members?.length ?? 1} / {t.max_members}</td>
+                      <td className="py-3">
+                        {deckFiles.length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {deckFiles.map((f) => (
+                              <button
+                                key={f.id}
+                                type="button"
+                                onClick={() => handleDownloadFile(f.id)}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-[#25252B] bg-[#08080A] px-2.5 py-1 text-[11px] text-neutral-200 hover:border-[#FF2A42]"
+                              >
+                                <FileText className="h-3 w-3 text-[#FF2A42]" />
+                                <span className="max-w-[160px] truncate">{f.file_name}</span>
+                                <Download className="h-3 w-3 text-[#9A9AA6]" />
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-[#9A9AA6]">No deck uploaded</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -511,6 +551,27 @@ export function AdminDashboard({
               <p className="text-xs text-neutral-300 leading-relaxed">
                 <strong>Solution:</strong> {selectedSub.solution_description}
               </p>
+              <div>
+                <div className="text-xs font-medium text-[#9A9AA6] mb-2">Uploaded Presentation &amp; Files</div>
+                {(selectedSub.files?.length ?? 0) > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {selectedSub.files?.map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => handleDownloadFile(f.id)}
+                        className="inline-flex items-center gap-2 rounded-xl border border-[#25252B] bg-[#08080A] px-3.5 py-2 text-xs text-neutral-200 hover:border-[#FF2A42]"
+                      >
+                        <FileText className="h-3.5 w-3.5 text-[#FF2A42]" />
+                        <span>{f.file_name}</span>
+                        <Download className="h-3.5 w-3.5 text-[#9A9AA6]" />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#9A9AA6]">No files attached to this submission.</p>
+                )}
+              </div>
               <div>
                 <label className="block text-xs font-medium text-[#9A9AA6] mb-1">Internal Admin Notes</label>
                 <div className="flex gap-2">
