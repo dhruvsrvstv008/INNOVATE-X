@@ -635,45 +635,70 @@ export function SubmissionWizard({
 
         {step === 5 && (
           <div className="space-y-4">
-            <div className="rounded-xl border-2 border-dashed border-[#25252B] hover:border-[#FF2A42]/60 bg-[#111114] p-7 text-center transition">
+            <label
+              className={`block rounded-xl border-2 border-dashed border-[#25252B] bg-[#111114] p-7 text-center transition ${
+                isLocked
+                  ? 'opacity-60 cursor-not-allowed'
+                  : 'cursor-pointer hover:border-[#FF2A42] hover:bg-[#17171B]'
+              }`}
+            >
               <Upload className="mx-auto h-7 w-7 text-[#FF2A42]" />
               <div className="mt-2 text-sm font-medium text-white">
                 Upload Presentation Deck (PDF, PPT, PPTX · max {maxFileSizeMb} MB)
               </div>
               <p className="mt-1 text-xs text-[#9A9AA6]">
-                Stored in private Supabase Storage. You can replace files before the deadline.
+                Click anywhere in this box to choose your file. Stored in private Supabase Storage.
               </p>
+              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#FF2A42]/15 border border-[#FF2A42]/40 px-4 py-1.5 text-xs font-semibold text-red-200">
+                Browse Presentation File
+              </span>
               <input
                 disabled={isLocked}
                 type="file"
                 accept=".pdf,.ppt,.pptx"
                 onChange={(e) => handleFileSelect(e, 'presentation_deck')}
-                className="mt-4 text-xs text-neutral-300"
+                className="sr-only"
               />
               {uploadProgress !== null && (
                 <div className="mt-3 mx-auto max-w-xs h-1.5 rounded-full bg-[#25252B] overflow-hidden">
                   <div className="h-full bg-[#FF2A42] transition-all" style={{ width: `${uploadProgress}%` }} />
                 </div>
               )}
-            </div>
+            </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="rounded-xl border border-[#25252B] bg-[#111114] p-4 text-xs text-neutral-300 cursor-pointer">
+              <label
+                className={`block rounded-xl border border-[#25252B] bg-[#111114] p-4 text-xs text-neutral-300 transition ${
+                  isLocked
+                    ? 'opacity-60 cursor-not-allowed'
+                    : 'cursor-pointer hover:border-[#FF2A42]/60 hover:bg-[#17171B]'
+                }`}
+              >
                 <span className="font-semibold text-white block mb-1">Supporting Document (Optional)</span>
+                <span className="text-[#9A9AA6] block">Click anywhere here to attach PDF / DOC / DOCX</span>
                 <input
                   disabled={isLocked}
                   type="file"
                   accept=".pdf,.doc,.docx"
                   onChange={(e) => handleFileSelect(e, 'supporting_document')}
+                  className="sr-only"
                 />
               </label>
-              <label className="rounded-xl border border-[#25252B] bg-[#111114] p-4 text-xs text-neutral-300 cursor-pointer">
+              <label
+                className={`block rounded-xl border border-[#25252B] bg-[#111114] p-4 text-xs text-neutral-300 transition ${
+                  isLocked
+                    ? 'opacity-60 cursor-not-allowed'
+                    : 'cursor-pointer hover:border-[#FF2A42]/60 hover:bg-[#17171B]'
+                }`}
+              >
                 <span className="font-semibold text-white block mb-1">Project Image (Optional)</span>
+                <span className="text-[#9A9AA6] block">Click anywhere here to attach PNG / JPEG / WEBP</span>
                 <input
                   disabled={isLocked}
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
                   onChange={(e) => handleFileSelect(e, 'project_image')}
+                  className="sr-only"
                 />
               </label>
             </div>
