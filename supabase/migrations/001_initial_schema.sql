@@ -440,10 +440,24 @@ CREATE POLICY "Public read platform settings" ON public.platform_settings FOR SE
 CREATE POLICY "Admins manage platform settings" ON public.platform_settings FOR ALL USING (public.is_admin());
 
 -- Teams (Members & leaders can read; leaders can update; students can create; admins all)
+CREATE OR REPLACE FUNCTION public.is_team_leader(p_team_id UUID)
+RETURNS BOOLEAN AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.teams WHERE id = p_team_id AND leader_id = auth.uid()
+  );
+$$ LANGUAGE sql SECURITY DEFINER STABLE;
+
+CREATE OR REPLACE FUNCTION public.is_team_member(p_team_id UUID)
+RETURNS BOOLEAN AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.team_members WHERE team_id = p_team_id AND user_id = auth.uid()
+  );
+$$ LANGUAGE sql SECURITY DEFINER STABLE;
+
 CREATE POLICY "Team members and admins read teams" ON public.teams FOR SELECT USING (
   public.is_admin()
   OR leader_id = auth.uid()
-  OR EXISTS (SELECT 1 FROM public.team_members tm WHERE tm.team_id = public.teams.id AND tm.user_id = auth.uid())
+  OR public.is_team_member(id)
 );
 CREATE POLICY "Students can create teams" ON public.teams FOR INSERT WITH CHECK (auth.uid() = leader_id);
 CREATE POLICY "Leaders and admins update teams" ON public.teams FOR UPDATE USING (leader_id = auth.uid() OR public.is_admin());
@@ -453,11 +467,11 @@ CREATE POLICY "Admins delete teams" ON public.teams FOR DELETE USING (public.is_
 CREATE POLICY "Team members read own team members" ON public.team_members FOR SELECT USING (
   public.is_admin()
   OR user_id = auth.uid()
-  OR EXISTS (SELECT 1 FROM public.teams t WHERE t.id = team_id AND t.leader_id = auth.uid())
+  OR public.is_team_leader(team_id)
 );
 CREATE POLICY "Team leaders manage team members" ON public.team_members FOR ALL USING (
   public.is_admin()
-  OR EXISTS (SELECT 1 FROM public.teams t WHERE t.id = team_id AND t.leader_id = auth.uid())
+  OR public.is_team_leader(team_id)
 );
 
 -- Submissions (Strict isolation: own team, assigned evaluators, or admins)
