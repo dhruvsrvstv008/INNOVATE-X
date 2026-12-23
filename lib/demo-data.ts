@@ -11,7 +11,7 @@ import type {
   Team,
 } from '@/lib/types';
 
-export const DEFAULT_DEADLINE_ISO = '2027-03-31T23:59:59+05:30';
+export const DEFAULT_DEADLINE_ISO = '2027-02-20T23:59:59+05:30';
 
 export const SAMPLE_EVALUATORS: EvaluatorProfile[] = [
   { name: 'Aarav Mehta', area: 'Artificial Intelligence' },

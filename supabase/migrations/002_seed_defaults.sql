@@ -6,7 +6,7 @@
 
 INSERT INTO public.platform_settings (key, value, description) VALUES
   ('team_config', '{"min_size": 1, "max_size": 4}'::jsonb, 'Configurable team size limits'),
-  ('submission_config', '{"deadline_iso": "2027-03-31T23:59:59+05:30", "max_file_size_mb": 25, "allowed_extensions": [".pdf", ".ppt", ".pptx"], "submissions_open": true}'::jsonb, 'Submission deadline and file upload constraints'),
+  ('submission_config', '{"deadline_iso": "2027-02-20T23:59:59+05:30", "max_file_size_mb": 25, "allowed_extensions": [".pdf", ".ppt", ".pptx"], "submissions_open": true}'::jsonb, 'Submission deadline and file upload constraints'),
   ('competition_info', '{"headline": "Big ideas. Real-world impact.", "stage_1_duration": "2 Months (Online)", "stage_2_location": "Gurugram, Haryana, India", "shortlist_count": 100, "prize_pool_display": "₹1,80,000"}'::jsonb, 'Core competition parameters'),
   ('prizes_config', '[
     {"rank": "First Prize", "amount": "₹1,00,000", "note": "Champion team + certificate & expo recognition"},
