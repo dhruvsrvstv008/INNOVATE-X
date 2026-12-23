@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, ArrowUpRight, CheckCircle2, ShieldAlert } from 'lucide-react';
@@ -13,8 +14,24 @@ import type { z } from 'zod';
 type RegisterValues = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
+  const router = useRouter();
   const supabaseReady = isSupabaseConfigured();
   const [status, setStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!supabaseReady) return;
+    const supabase = createClient();
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return;
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
+      const role = profile?.role ?? 'student';
+      router.replace(role === 'admin' ? '/admin' : role === 'evaluator' ? '/evaluator' : '/student');
+    });
+  }, [supabaseReady, router]);
 
   const {
     register,

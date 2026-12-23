@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, ArrowUpRight, Lock, ShieldAlert } from 'lucide-react';
@@ -18,6 +18,21 @@ export default function LoginPage() {
   const supabaseReady = isSupabaseConfigured();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [demoRole, setDemoRole] = useState<'student' | 'evaluator' | 'admin'>('student');
+
+  useEffect(() => {
+    if (!supabaseReady) return;
+    const supabase = createClient();
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return;
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
+      const role = profile?.role ?? 'student';
+      router.replace(role === 'admin' ? '/admin' : role === 'evaluator' ? '/evaluator' : '/student');
+    });
+  }, [supabaseReady, router]);
 
   const {
     register,

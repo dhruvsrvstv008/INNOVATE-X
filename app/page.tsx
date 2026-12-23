@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Award, MapPin, Trophy } from 'lucide-react';
 import { CountdownTimer } from '@/components/CountdownTimer';
 import { FaqAccordion } from '@/components/FaqAccordion';
+import { HeroRegisterButton } from '@/components/HeroRegisterButton';
 import { INNOVATION_DOMAINS } from '@/lib/types';
 import { SAMPLE_EVALUATORS } from '@/lib/demo-data';
 
@@ -69,12 +70,7 @@ export default function HomePage() {
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/register"
-              className="px-7 py-3.5 rounded-full bg-white text-[#C8192E] hover:bg-neutral-100 font-semibold text-sm shadow-[0_0_40px_rgba(255,42,66,0.4)] transition"
-            >
-              Register Now →
-            </Link>
+            <HeroRegisterButton />
             <Link
               href="/timeline"
               className="px-7 py-3.5 rounded-full bg-[#08080A]/70 border border-[#25252B] hover:border-[#FF2A42]/60 text-white font-medium text-sm transition"
